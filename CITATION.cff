@@ -1,0 +1,43 @@
+# This CITATION.cff file was generated with cffinit.
+# Visit https://bit.ly/cffinit to generate yours today!
+
+cff-version: 1.2.0
+title: Synthetic Satellite Telemetry
+message: >-
+  If you use this software, please cite it using the
+  metadata from this file.
+type: software
+authors:
+  - given-names: Clemens
+    family-names: Schefels
+    email: clemens.schefels@dlr.de
+    affiliation: German Aerospace Center (DLR e.V.)
+    orcid: 'https://orcid.org/0000-0003-1041-3020'
+repository-code: 'https://gitlab.dlr.de/rb-mbt/synthetic_telemetry_data'
+url: 'https://gitlab.dlr.de/rb-mbt/synthetic_telemetry_data'
+abstract: >-
+  The library facilitates the generation of synthetic
+  satellite telemetry datasets including labeled anomalies.
+  It provides various signal generators for synthetic
+  telemetry data and different kinds of anomalies:
+
+      Signal-Types: flat, sine, cosine, square, triangle, step, modes, modes_random, ramp, real, combined
+      Anomaly-Types: outliers, gaps, white-noise, trends, signal-shifts, sampling-rate-changes, frequency-changes, signal-amplifications
+
+  First, a signal has to be generated, i.e., the plain data
+  points without any time information. This is done by
+  Python Generators provided by the synthetic_signal module.
+  To the signal, time information can be added by the
+  synthetic_telemetry module which results in telemetry
+  data.
+  Different types of anomalies can be added: during the
+  signal generation (e.g., for stream data) and during the
+  telemetry generation including labels (e.g., for ML
+  tasks).
+keywords:
+  - Satellite telemetry
+  - Machine learning
+  - Anomaly
+  - Synthetic data
+  - Labeled data
+license: LGPL-3.0-or-later
