@@ -7,26 +7,26 @@
 import numpy as np
 import pandas as pd
 import pytest
-
 from synthetic_satellite_telemetry.signals import AnomalyGenerators as syan
 from synthetic_satellite_telemetry.signals import SignalGenerators as sysi
 
 SEED = 42
 
 
+def generate_constant_ten_points():
+    for _ in range(10):
+        yield 1
+
+
 def test_outlier_random():
     """add a random outlier generator on top of a straight signal"""
 
-    def gen():
-        for _ in range(10):
-            yield 1
-
     number_points = 10
-    signal_without_outlier = list(gen())
+    signal_without_outlier = list(generate_constant_ten_points())
     generated_signal = np.array(
         list(
             syan.outlier_random(
-                data_generator=gen(),
+                data_generator=generate_constant_ten_points(),
                 std=0,
                 likelihood=1,
                 points=number_points,
@@ -45,16 +45,12 @@ def test_outlier_random():
 def test_gap_random():
     """add a random gap generator on top of a straight signal"""
 
-    def gen():
-        for _ in range(10):
-            yield 1
-
     number_points = 10
     gap_size = 2
     generated_signal = np.array(
         list(
             syan.gap_random(
-                data_generator=gen(),
+                data_generator=generate_constant_ten_points(),
                 gap_size=gap_size,
                 likelihood=1,
                 points=number_points,
@@ -72,16 +68,12 @@ def test_gap_random():
 def test_white_noise_random():
     """add a white noise generator on top of a pure signal"""
 
-    def gen():
-        for _ in range(10):
-            yield 1
-
     number_points = 10
-    signal_without_noise = list(gen())
+    signal_without_noise = list(generate_constant_ten_points())
     generated_signal = np.array(
         list(
             syan.white_noise_random(
-                data_generator=gen(), noise=2, points=number_points, seed=None
+                data_generator=generate_constant_ten_points(), noise=2, points=number_points, seed=None
             )
         )
     )
@@ -94,14 +86,10 @@ def test_white_noise_random():
 def test_trend():
     """add a trend generator on top of a straight signal"""
 
-    def gen():
-        for _ in range(10):
-            yield 1
-
     number_points = 10
-    signal_without_trend = list(gen())
+    signal_without_trend = list(generate_constant_ten_points())
     generated_signal = np.array(
-        list(syan.trend(data_generator=gen(), slope=1, points=number_points))
+        list(syan.trend(data_generator=generate_constant_ten_points(), slope=1, points=number_points))
     )
     assert generated_signal.size == number_points
     assert np.std(signal_without_trend) <= np.std(generated_signal)
@@ -114,17 +102,13 @@ def test_trend():
 def test_shift_random():
     """add a random shift generator on top of a straight signal"""
 
-    def gen():
-        for _ in range(10):
-            yield 1
-
     number_points = 10
     shift_size = 2
-    signal_without_shift = list(gen())
+    signal_without_shift = list(generate_constant_ten_points())
     generated_signal = np.array(
         list(
             syan.shift_random(
-                data_generator=gen(),
+                data_generator=generate_constant_ten_points(),
                 factor=1,
                 shift_size=shift_size,
                 likelihood=1,
@@ -144,11 +128,7 @@ def test_shift_random():
 def test_ischangeable():
     """Test two generators whether they are changeable"""
 
-    def gen():
-        for _ in range(10):
-            yield 1
-
-    gen_not_changable = gen()
+    gen_not_changable = generate_constant_ten_points()
     gen_changable = sysi.sine_signal(frequency=0.5, amplitude=1)
     with pytest.raises(TypeError):
         syan.config_change_random(
@@ -209,15 +189,11 @@ def test_add_outlier_random():
     """add random outliers to 1000 points"""
     points = np.ones(1000)
     outliers_frequently = [
-        syan._Tools.add_outlier_random(
-            point=p, std=2, likelihood=10, seed=None if i == 0 else SEED + i
-        )
+        syan._Tools.add_outlier_random(point=p, std=2, likelihood=10, seed=None if i == 0 else SEED + i)
         for i, p in enumerate(points)
     ]
     outliers_rarely = [
-        syan._Tools.add_outlier_random(
-            point=p, std=2, likelihood=100, seed=None if i == 0 else SEED + i
-        )
+        syan._Tools.add_outlier_random(point=p, std=2, likelihood=100, seed=None if i == 0 else SEED + i)
         for i, p in enumerate(points)
     ]
     assert np.std(outliers_rarely) != np.std(outliers_frequently)
@@ -237,9 +213,7 @@ def test_add_white_noise_random():
     """add random white noise to 1000 points"""
     points = np.ones(1000)
     noise = [
-        syan._Tools.add_white_noise_random(
-            point=p, noise=99, seed=None if i == 0 else SEED + i
-        )
+        syan._Tools.add_white_noise_random(point=p, noise=99, seed=None if i == 0 else SEED + i)
         for i, p in enumerate(points)
     ]
     assert points.size == len(noise)
@@ -268,20 +242,14 @@ def test_add_shift():
 def test_telemetry():
     """telemetry generator with 10 points"""
 
-    def gen():
-        for _ in range(10):
-            yield 1
-
     start = pd.Timestamp("2022-01-01")
     resolution = 30
     number_points = 10
-    expected_data = list(gen())
-    expected_time = pd.date_range(
-        start=start, periods=number_points, freq=str(resolution) + "s"
-    )
+    expected_data = list(generate_constant_ten_points())
+    expected_time = pd.date_range(start=start, periods=number_points, freq=str(resolution) + "s")
     time_values = []
     data_values = []
-    for time, data in syan._Tools.telemetry(gen(), start, resolution, number_points):
+    for time, data in syan._Tools.telemetry(generate_constant_ten_points(), start, resolution, number_points):
         time_values.append(time)
         data_values.append(data)
     assert len(time_values) == len(data_values) == number_points
@@ -292,15 +260,11 @@ def test_telemetry():
 def test_telemetry_no_points():
     """telemetry generator with -1 points"""
 
-    def gen():
-        for _ in range(10):
-            yield 1
-
     start = pd.Timestamp("2022-01-01")
     resolution = 30
     time_values = []
     data_values = []
-    for time, data in syan._Tools.telemetry(gen(), start, resolution, -1):
+    for time, data in syan._Tools.telemetry(generate_constant_ten_points(), start, resolution, -1):
         time_values.append(time)
         data_values.append(data)
     assert len(time_values) == len(data_values) == 0
